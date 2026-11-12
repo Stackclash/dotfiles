@@ -1,0 +1,22 @@
+# Personal customization layer for BMad's bmad-ux workflow (Sally's DESIGN item).
+# Managed by chezmoi; link it into a project with `mise run bmad-link`.
+# BMad merge rules: arrays append to the skill's defaults, scalars override.
+
+[workflow]
+
+creative_tools = [
+  "skill:impeccable — render design directions and key-screen mocks with impeccable. App UI is Operate mode: precision and restraint over expression. Use the brief and the memlog's decisions as the brief; write HTML to {doc_workspace}/.working/ only.",
+  "skill:frontend-design — apply frontend-design when rendering color themes, directions and mocks: choices specific to this product's subject and users, avoiding its list of templated AI defaults. Write to {doc_workspace}/.working/ only.",
+]
+
+external_sources = [
+  "When choosing palettes, typography, styles or UX patterns, consult skill:ui-ux-pro-max (search by product type and domain) before proposing directions, so options fit the product and its users.",
+]
+
+finalize_reviewers = [
+  "skill:ui-ux-pro-max",
+]
+
+persistent_facts = [
+  "Design skills (impeccable, frontend-design, ui-ux-pro-max) only produce options, references and review findings. They write to {doc_workspace}/.working/ and never edit DESIGN.md or EXPERIENCE.md; every visual decision comes from the user.",
+]

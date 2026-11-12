@@ -103,6 +103,26 @@ aiTools:
       repo: vercel-labs/agent-skills
       skill: vercel-react-best-practices
 
+    # Design skills. impeccable, frontend-design and ui-ux-pro-max are wired
+    # into BMad's bmad-ux workflow by ~/.ai/bmad/bmad-ux.user.toml (linked
+    # into each project with `mise run bmad-link`).
+    impeccable:
+      repo: pbakaus/impeccable
+      skill: impeccable
+
+    frontend-design:
+      repo: anthropics/skills
+      skill: frontend-design
+
+    # Installed but not wired into bmad-ux: aimed at marketing sites.
+    taste-skill:
+      repo: Leonxlnx/taste-skill
+      skill: design-taste-frontend
+
+    ui-ux-pro-max:
+      repo: nextlevelbuilder/ui-ux-pro-max-skill
+      skill: ui-ux-pro-max
+
   package:
     graphify:
       mise:
