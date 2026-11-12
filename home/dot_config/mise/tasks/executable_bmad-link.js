@@ -10,19 +10,22 @@
 // BMad's setup gitignores *.user.toml, so the links stay out of the repo.
 
 const {
-  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   readlinkSync,
   symlinkSync,
   unlinkSync,
+  writeFileSync,
 } = require("fs")
 const os = require("os")
 const path = require("path")
 
 const SOURCE_DIR = path.join(os.homedir(), ".ai", "bmad")
+// Header on fallback copies, so a rerun can tell its own copy from a hand-written file.
+const COPY_MARKER = "# bmad-link copy of "
 
 function findProjectRoot(start) {
   let dir = path.resolve(start)
@@ -48,8 +51,9 @@ function link(source, target) {
     console.log(`linked   ${target} -> ${source}`)
   } catch (err) {
     if (err.code !== "EPERM" || os.platform() !== "win32") throw err
-    copyFileSync(source, target)
-    console.warn(`copied   ${target} (symlinks not permitted; this copy will not track dotfiles changes)`)
+    const header = `${COPY_MARKER}${source}; rerun mise run bmad-link to refresh\n`
+    writeFileSync(target, header + readFileSync(source, "utf-8"))
+    console.warn(`copied   ${target} (symlinks not permitted; rerun after chezmoi apply to refresh)`)
   }
 }
 
@@ -85,6 +89,9 @@ for (const name of sources) {
       unlinkSync(target)
       link(source, target)
     }
+  } else if (readFileSync(target, "utf-8").startsWith(COPY_MARKER)) {
+    unlinkSync(target)
+    link(source, target)
   } else {
     failed = true
     console.error(`skipped  ${target}: a real file is already there.`)
