@@ -213,6 +213,31 @@ with an empty `agentsDir` simply skips agents. Today:
 | skill | `~/.claude/skills/<name>` | `~/.agents/skills/<name>` (+ registered in its skills manifest if present) | `~/.codex/skills/<name>` |
 | agent | `~/.claude/agents/<name>` | — (Copilot agents are extension-defined) | — |
 
+## BMad customizations
+
+BMad reads skill overrides only from inside a project
+(`<project>/_bmad/custom/<skill>.user.toml`, the personal layer), so the
+dotfiles keep them in one place and link them in:
+
+```
+home/dot_ai/bmad/<skill>.user.toml   ->  ~/.ai/bmad/<skill>.user.toml
+```
+
+In each project, after `bmad setup`, run `mise run bmad-link`. It symlinks
+every `~/.ai/bmad/*.user.toml` into the project's `_bmad/custom/` (copies on
+Windows when symlinks aren't permitted). BMad's setup gitignores
+`*.user.toml`, so the links are never committed. A real file already in the
+way is left alone, with a hint to merge it. To customize another BMad skill,
+add a new `<skill>.user.toml` and rerun the task.
+
+Shipped today: `bmad-ux.user.toml` wires the design skills into Sally's UX
+workflow. `impeccable` and `frontend-design` render color themes, design
+directions and key-screen mocks; `ui-ux-pro-max` is consulted for palettes,
+type and patterns by product type, and reviews at finalize. They write only
+to the run's `.working/` folder and never edit `DESIGN.md` or `EXPERIENCE.md`.
+`taste-skill` (`design-taste-frontend`) is installed but not wired in; it
+targets marketing sites.
+
 ## Running it
 
 ```bash
