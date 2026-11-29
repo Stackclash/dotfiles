@@ -80,6 +80,10 @@ aiTools:
       copilot:
         marketplaceAdd: "obra/superpowers-marketplace"
         install: "superpowers@superpowers-marketplace"
+    humanizer:
+      claude:
+        marketplaceAdd: "blader/humanizer"
+        install: "humanizer@humanizer"
 
   skill:
     # Installed with the skills CLI:
@@ -122,6 +126,12 @@ aiTools:
     ui-ux-pro-max:
       repo: nextlevelbuilder/ui-ux-pro-max-skill
       skill: ui-ux-pro-max
+
+    # BMad Method v7 (preview alpha): every skill in the repo. Whole-repo
+    # installs are not tracked, so removing this entry won't uninstall them.
+    # Per project: ask the `bmad` skill to run `bmad setup` (creates _bmad/).
+    bmad-method:
+      repo: bmad-code-org/BMAD-METHOD
 
   package:
     graphify:

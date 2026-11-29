@@ -290,6 +290,7 @@ the next apply.
 | superpowers | plugin | claude, copilot | skills/workflow bundle (Codex: no plugin support yet) |
 | vercel-react-best-practices | skill | all | from `vercel-labs/agent-skills` |
 | web-design-guidelines | skill | all | from `vercel-labs/agent-skills` |
+| bmad-method | skill | all | BMad Method v7 alpha, whole `bmad-code-org/BMAD-METHOD` repo; per-repo `bmad setup` via the `bmad` skill |
 | graphify | package (pipx) | — | `graphify install` post-step |
 | openspec | package (npm) | — | per-repo `openspec init` |
 

@@ -5,3 +5,4 @@ openspec/**/*
 graphify-out/
 CLAUDE.md
 .agents/**/*
+_bmad*

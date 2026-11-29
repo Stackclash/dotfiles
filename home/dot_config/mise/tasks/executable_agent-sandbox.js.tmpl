@@ -161,7 +161,72 @@ function buildImage(reason) {
   console.log(`✅ Built ${IMAGE} at release ${SANDBOX_RELEASE}`)
 }
 
-// --- 3. Launch the sandbox --------------------------------------------------
+// --- 3. Host firewall path to the inference proxy ---------------------------
+// On native Linux the launcher binds the proxy to the Docker bridge gateway on
+// a random port. A default-deny host firewall (ufw, as Omarchy ships) drops
+// that container-to-host TCP connection, and the sandbox fails with "cannot
+// reach its authenticated host inference proxy". Pinning the port lets one
+// narrow ufw rule cover it. Tradeoff: only one sandbox session at a time.
+// The rule itself is never applied here: a host firewall change needs sudo
+// and should be a deliberate, visible step.
+
+const DEFAULT_PROXY_PORT = "41800"
+const IS_NATIVE_LINUX = os.platform() === "linux" && !/microsoft/i.test(os.release())
+
+function dockerBridge(field) {
+  return tryRun("docker", [
+    "network", "inspect", "bridge", "--format", `{{ "{{" }}(index .IPAM.Config 0).${field}{{ "}}" }}`,
+  ])
+}
+
+function ufwEnabled() {
+  try {
+    return /^ENABLED=yes\b/m.test(readFileSync("/etc/ufw/ufw.conf", "utf-8"))
+  } catch {
+    return false
+  }
+}
+
+function ufwAllowsPort(port) {
+  try {
+    const rules = readFileSync("/etc/ufw/user.rules", "utf-8")
+    return rules.split("\n").some((line) =>
+      line.startsWith("-A ufw-user-input")
+      && line.includes("-p tcp")
+      && new RegExp(`--dport ${port}(\\s|$)`).test(line)
+      && line.includes("-j ACCEPT"))
+  } catch {
+    return null
+  }
+}
+
+function prepareProxyPort() {
+  if (!IS_NATIVE_LINUX) return
+  if (!process.env.AGENT_SANDBOX_PROXY_PORT) {
+    process.env.AGENT_SANDBOX_PROXY_PORT = DEFAULT_PROXY_PORT
+  }
+  const port = process.env.AGENT_SANDBOX_PROXY_PORT
+  if (!ufwEnabled()) return
+
+  const allowed = ufwAllowsPort(port)
+  if (allowed) return
+
+  const gateway = dockerBridge("Gateway") || "172.17.0.1"
+  const subnet = dockerBridge("Subnet") || "172.17.0.0/16"
+  const command = `sudo ufw allow in on docker0 from ${subnet} to ${gateway} port ${port} proto tcp`
+  if (allowed === null) {
+    console.log(`⚠️  Could not read ufw rules; if the sandbox cannot reach its proxy, run:`)
+    console.log(`   ${command}`)
+    return
+  }
+  fail(
+    `ufw is enabled and does not allow containers to reach the inference proxy on TCP ${port}.`,
+    "Allow only that port from the Docker bridge, then retry:",
+    command,
+  )
+}
+
+// --- 4. Launch the sandbox --------------------------------------------------
 // agent-sandbox is a Bash script. On Windows it needs Git Bash specifically:
 // it uses cygpath and MSYS_NO_PATHCONV, and it reuses the Windows Databricks
 // CLI and its container-oauth token cache. WSL's bash would see neither.
@@ -211,7 +276,14 @@ function launch() {
         [toShellPath(LAUNCHER_PATH), toShellPath(PROJECT_DIR)],
         { stdio: "inherit" },
       )
-    : spawnSync(LAUNCHER_PATH, [PROJECT_DIR], { stdio: "inherit" })
+    // herdr identifies agents by the pane's foreground process, which here is
+    // the host docker client; Codex itself runs inside the container where
+    // herdr cannot see it. HERDR_AGENT is herdr's wrapper hint. It stays on
+    // the host: the launcher does not forward it into the container.
+    : spawnSync(LAUNCHER_PATH, [PROJECT_DIR], {
+        stdio: "inherit",
+        env: { HERDR_AGENT: "codex", ...process.env },
+      })
 
   if (result.error) fail(`Could not start Agent Sandbox: ${result.error.message}`)
   if (result.status !== 0) {
@@ -237,4 +309,5 @@ if (SKIP_UPDATE) {
   }
 }
 
+prepareProxyPort()
 launch()

@@ -21,3 +21,6 @@ command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 command -v gh >/dev/null 2>&1 && source <(gh completion -s bash)
 command -v kubectl >/dev/null 2>&1 && source <(kubectl completion bash)
 {{ completion "bash" }}
+
+#### ALIASES
+alias agent-sandbox='mise run agent-sandbox'
